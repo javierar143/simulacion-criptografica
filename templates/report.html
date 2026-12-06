@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Resultados de la simulación de costos de comunicación de escenarios criptográficos.">
+    <title>Resultados de la simulación criptográfica</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+    <a class="skip-link" href="#main-content">
+        Saltar al contenido principal
+    </a>
+
+    <header>
+        <p>Proyecto de Práctica Profesional Supervisada</p>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+
+        <h1>Resultados de la simulación</h1>
+
+        {% if mode == "compare" %}
+            <p>Modo de ejecución: comparativo. Se muestran los tres escenarios.</p>
+        {% else %}
+            <p>Modo de ejecución: individual.</p>
+        {% endif %}
+
+        <section aria-labelledby="summary-title">
+            <h2 id="summary-title">Parámetros de ejecución</h2>
+
+            <p>
+                Tamaño del mensaje:
+                <strong>{{ "{:,}".format(message_size) }} bytes</strong>
+            </p>
+        </section>
+
+        <section aria-labelledby="results-title">
+            <h2 id="results-title">Resultados cuantitativos</h2>
+
+            <div class="table-container">
+                <table>
+                    <caption>
+                        Costos de comunicación por escenario, expresados en bytes
+                        y porcentaje de sobrecarga.
+                    </caption>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Escenario</th>
+                            <th scope="col">Intercambio de claves (bytes)</th>
+                            <th scope="col">Firma digital (bytes)</th>
+                            <th scope="col">Sobrecarga de cifrado (bytes)</th>
+                            <th scope="col">Sobrecarga total (bytes)</th>
+                            <th scope="col">Total transmitido (bytes)</th>
+                            <th scope="col">Sobrecarga (%)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for result in results %}
+                            <tr>
+                                <th scope="row">{{ result.scenario }}</th>
+                                <td>{{ "{:,}".format(result.key_exchange_bytes) }}</td>
+                                <td>{{ "{:,}".format(result.signature_bytes) }}</td>
+                                <td>{{ "{:,}".format(result.encryption_overhead) }}</td>
+                                <td>{{ "{:,}".format(result.overhead_bytes) }}</td>
+                                <td>{{ "{:,}".format(result.total_bytes) }}</td>
+                                <td>{{ "%.4f"|format(result.overhead_percentage) }}%</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section aria-labelledby="charts-title">
+            <h2 id="charts-title">Representación gráfica</h2>
+
+            <figure>
+                <img
+                    src="{{ url_for('static', filename=charts.total_bytes) }}"
+                    alt="Gráfico de barras que compara el volumen total de información transmitida en los escenarios ejecutados."
+                >
+                <figcaption>
+                    Volumen total transmitido: mensaje más sobrecarga de comunicación.
+                </figcaption>
+            </figure>
+
+            <figure>
+                <img
+                    src="{{ url_for('static', filename=charts.overhead_percentage) }}"
+                    alt="Gráfico de barras que compara el porcentaje de sobrecarga de comunicación respecto del tamaño del mensaje."
+                >
+                <figcaption>
+                    Sobrecarga porcentual respecto del tamaño del mensaje.
+                </figcaption>
+            </figure>
+        </section>
+
+        <section aria-labelledby="methodology-title">
+            <h2 id="methodology-title">Consideraciones del modelo</h2>
+
+            <ul>
+                <li>
+                    Cada ejecución representa una sesión nueva entre dos nodos
+                    y el envío de un único mensaje autenticado.
+                </li>
+                <li>
+                    Se contabilizan el intercambio de claves, la firma digital
+                    y la sobrecarga de cifrado autenticado.
+                </li>
+                <li>
+                    Las claves públicas de verificación y los certificados
+                    se consideran previamente provisionados y confiables.
+                </li>
+                <li>
+                    No se contabilizan encabezados de protocolo, retransmisiones,
+                    procesamiento ni latencia real de red.
+                </li>
+            </ul>
+        </section>
+
+        <nav aria-label="Navegación de resultados">
+            <a href="{{ url_for('index') }}">Volver a la simulación</a>
+        </nav>
+
+    </main>
+
+</body>
+</html>

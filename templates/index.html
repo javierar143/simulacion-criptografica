@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simulación y comparación de costos de comunicación de escenarios criptográficos clásicos, post-cuánticos e híbridos.">
+    <title>Simulación criptográfica</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="{{ url_for('static', filename='js/form.js') }}" defer></script>
+</head>
+<body>
+
+    <a class="skip-link" href="#main-content">
+        Saltar al contenido principal
+    </a>
+
+    <header>
+        <p>Proyecto de Práctica Profesional Supervisada</p>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+
+        <section aria-labelledby="page-title">
+
+            <h1 id="page-title">
+                Simulación de escenarios criptográficos
+            </h1>
+
+            <p id="page-description">
+                Comparación de los costos de comunicación de escenarios
+                clásicos, post-cuánticos e híbridos.
+            </p>
+
+            {% if error %}
+                <div class="form-error" role="alert">
+                    <strong>Error en la simulación</strong>
+                    <p>{{ error }}</p>
+                </div>
+            {% endif %}
+
+            <form method="POST" aria-describedby="page-description">
+
+                <fieldset>
+                    <legend>Modo de simulación</legend>
+
+                    <p id="mode-help">
+                        Elegí si querés ejecutar un escenario individual
+                        o comparar los tres escenarios.
+                    </p>
+
+                    <label for="mode-individual">
+                        <input
+                            type="radio"
+                            id="mode-individual"
+                            name="mode"
+                            value="individual"
+                            checked
+                            required
+                        >
+                        Individual
+                    </label>
+
+                    <label for="mode-compare">
+                        <input
+                            type="radio"
+                            id="mode-compare"
+                            name="mode"
+                            value="compare"
+                        >
+                        Comparativo
+                    </label>
+                </fieldset>
+
+                <div class="form-group">
+                    <label for="scenario">
+                        Escenario criptográfico
+                    </label>
+
+                    <select
+                        name="scenario"
+                        id="scenario"
+                        aria-describedby="scenario-help"
+                    >
+                        {% for key, name in scenarios.items() %}
+                            <option value="{{ key }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <p id="scenario-help">
+                        Este selector se utiliza cuando elegís el modo individual.
+                    </p>
+                </div>
+
+                
+                
+        <div class="form-group">
+            <label for="message_size">
+                Tamaño del mensaje
+            </label>
+
+            <div class="size-controls">
+                <select
+                    name="message_size"
+                    id="message_size"
+                    aria-describedby="message-size-help"
+                    required
+                >
+                    {% for key, data in message_sizes.items() %}
+                        <option value="{{ key }}">{{ data.label }}</option>
+                    {% endfor %}
+                    <option value="custom">Libre</option>
+                </select>
+
+                <div id="custom-size-container" hidden>
+                    <div class="custom-size-field">
+                        <label for="custom_message_size">Valor (KiB)</label>
+                        <input
+                            type="number"
+                            id="custom_message_size"
+                            name="custom_message_size"
+                            min="1"
+                            max="1024"
+                            step="1"
+                            inputmode="numeric"
+                            aria-describedby="custom-size-help"
+                        >
+                    </div>
+
+                    <p id="custom-size-help">
+                        Rango permitido: 1 a 1024 KiB.
+                    </p>
+                </div>
+            </div>
+
+            <p id="message-size-help">
+                El tamaño seleccionado se aplica a todos los escenarios
+                en el modo comparativo.
+            </p>
+        </div>
+
+
+
+                <button type="submit">
+                    Ejecutar simulación
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
