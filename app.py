@@ -1,14 +1,30 @@
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, send_from_directory
 
 from services.simulation import SimulationService
 from services.report import ReportService
 
 
-app = Flask(__name__)
+import sys
+from pathlib import Path
+
+BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates"),
+    static_folder=str(BASE_DIR / "static"),
+)
 
 simulation_service = SimulationService()
 report_service = ReportService()
+
+@app.route("/charts/<path:filename>")
+def serve_chart(filename):
+    return send_from_directory(
+        report_service.CHARTS_DIR,
+        filename,
+    )
 
 
 MESSAGE_SIZES = {

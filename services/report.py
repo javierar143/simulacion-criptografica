@@ -1,3 +1,5 @@
+
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -10,11 +12,18 @@ from models.simulation_result import SimulationResult
 
 class ReportService:
 
-    CHARTS_DIR = (
-        Path(__file__).resolve().parent.parent
-        / "static"
-        / "charts"
-    )
+    if getattr(sys, "frozen", False):
+        CHARTS_DIR = (
+            Path(sys.executable).resolve().parent
+            / "data"
+            / "charts"
+        )
+    else:
+        CHARTS_DIR = (
+            Path(__file__).resolve().parent.parent
+            / "static"
+            / "charts"
+        )
 
     def generate_charts(
         self, results: list[SimulationResult]
@@ -48,7 +57,10 @@ class ReportService:
             )
 
         fig.tight_layout()
-        fig.savefig(self.CHARTS_DIR / "total_bytes.png", dpi=150)
+        fig.savefig(
+            self.CHARTS_DIR / "total_bytes.png",
+            dpi=150,
+        )
         plt.close(fig)
 
         # Gráfico 2: porcentaje de sobrecarga

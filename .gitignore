@@ -7,3 +7,9 @@ instance/
 *.log
 
 static/charts/*.png
+
+
+# PyInstaller
+/build/
+/dist/
+*.spec

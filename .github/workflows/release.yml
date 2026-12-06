@@ -1,0 +1,113 @@
+
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            platform: Windows
+          - os: ubuntu-latest
+            platform: Linux
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.8"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller==6.22.3
+
+      - name: Build Windows executable
+        if: matrix.platform == 'Windows'
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onedir `
+            --name SimulacionPPS `
+            --add-data "templates;templates" `
+            --add-data "static;static" `
+            launcher.py
+
+      - name: Build Linux executable
+        if: matrix.platform == 'Linux'
+        run: |
+          pyinstaller --noconfirm --clean --onedir \
+            --name SimulacionPPS \
+            --add-data "templates:templates" \
+            --add-data "static:static" \
+            launcher.py
+
+      - name: Package Windows
+        if: matrix.platform == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path dist/SimulacionPPS/* `
+            -DestinationPath dist/SimulacionPPS-Windows.zip
+
+      - name: Package Linux
+        if: matrix.platform == 'Linux'
+        run: |
+          chmod +x dist/SimulacionPPS/SimulacionPPS
+          tar -czf dist/SimulacionPPS-Linux.tar.gz \
+            -C dist/SimulacionPPS .
+
+      - name: Upload Windows package
+        if: matrix.platform == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimulacionPPS-Windows
+          path: dist/SimulacionPPS-Windows.zip
+
+      - name: Upload Linux package
+        if: matrix.platform == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimulacionPPS-Linux
+          path: dist/SimulacionPPS-Linux.tar.gz
+
+  release:
+    name: Publish GitHub Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Windows and Linux packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: SimulacionPPS ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release-files/SimulacionPPS-Windows.zip
+            release-files/SimulacionPPS-Linux.tar.gz

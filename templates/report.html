@@ -81,7 +81,7 @@
 
             <figure>
                 <img
-                    src="{{ url_for('static', filename=charts.total_bytes) }}"
+                    src="{{ url_for('serve_chart', filename='total_bytes.png') }}"
                     alt="Gráfico de barras que compara el volumen total de información transmitida en los escenarios ejecutados."
                 >
                 <figcaption>
@@ -91,7 +91,7 @@
 
             <figure>
                 <img
-                    src="{{ url_for('static', filename=charts.overhead_percentage) }}"
+                    src="{{ url_for('serve_chart', filename='overhead_percentage.png') }}"
                     alt="Gráfico de barras que compara el porcentaje de sobrecarga de comunicación respecto del tamaño del mensaje."
                 >
                 <figcaption>
